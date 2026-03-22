@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+    <h1>Weather Search</h1>
+
+    <!-- Weather Search Form -->
+    <form method="get" action="{% url 'weather' %}">
+        <label for="city">Enter city:</label>
+        <input type="text" id="city" name="city" required>
+        <button type="submit">Search</button>
+    </form>
+
+    <!-- Display Weather Data if Available -->
+    {% if weather %}
+        <h2>Weather in {{ weather.city }}</h2>
+        <p>Temperature: {{ weather.temperature }}°F</p>
+        <p>Description: {{ weather.description }}</p>
+        <p>Humidity: {{ weather.humidity }}%</p>
+    {% elif error_message %}
+        <p style="color: red;">{{ error_message }}</p>
+    {% endif %}
+
+    <button onclick="window.history.back()">Back</button>
+
+    {% if user.is_authenticated %}
+    <h3>Your Favorite Cities</h3>
+    <ul>
+        {% for favorite in user.favoritecity_set.all %}
+            <li>
+                {{ favorite.city_name }}
+                <a href="{% url 'remove_favorite' favorite.city_name %}">Remove</a>
+            </li>
+        {% empty %}
+            <li>No favorite cities yet.</li>
+        {% endfor %}
+    </ul>
+{% endif %}
+
+<form method="POST" action="{% url 'add_favorite' %}">
+    {% csrf_token %}
+    <input type="hidden" name="city" value="{{ weather.city }}">
+    <button type="submit">Add to Favorites</button>
+</form>
+
+<!-- Logout Button -->
+<a href="#" onclick="document.getElementById('logout-form').submit();">
+    <button class="logout-btn">Logout</button>
+</a>
+
+<form id="logout-form" method="POST" action="{% url 'logout' %}" style="display: none;">
+    {% csrf_token %}
+</form>
+
+</body>
+</html>
